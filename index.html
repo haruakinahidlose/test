@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>NEON CHAOS RUNNER</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  html,body { margin:0; padding:0; background:#000; overflow:hidden; }
+  canvas { display:block; width:100vw; height:100vh; }
+  #msg {
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    color:white; font-family:monospace; font-size:2rem; text-shadow:0 0 10px #0ff;
+    pointer-events:none;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg">Press any key to begin</div>
+
+<script>
+const c = document.getElementById("c");
+const ctx = c.getContext("2d");
+let W, H;
+
+function resize() {
+  W = c.width = window.innerWidth;
+  H = c.height = window.innerHeight;
+}
+resize();
+window.onresize = resize;
+
+let player, obstacles, t, running, score, hue;
+
+function reset() {
+  player = { x: W/2, y: H*0.75, r: 14, vx:0 };
+  obstacles = [];
+  t = 0;
+  score = 0;
+  hue = 0;
+  running = false;
+}
+
+function spawnObstacle() {
+  const size = 30 + Math.random()*40;
+  obstacles.push({
+    x: Math.random()*W,
+    y: -size,
+    w: size,
+    h: size,
+    rot: Math.random()*Math.PI,
+    rv: (Math.random()*2 - 1)*0.05,
+    speed: 2 + score*0.01
+  });
+}
+
+function update() {
+  t += 1;
+  score += 0.02;
+  hue = (hue + 0.5) % 360;
+
+  // Player movement
+  if (keys.left) player.x -= 5;
+  if (keys.right) player.x += 5;
+  player.x = Math.max(player.r, Math.min(W - player.r, player.x));
+
+  // Spawn obstacles
+  if (t % 20 === 0) spawnObstacle();
+
+  // Move obstacles
+  for (let o of obstacles) {
+    o.y += o.speed;
+    o.rot += o.rv;
+  }
+  obstacles = obstacles.filter(o => o.y < H + 100);
+
+  // Collision
+  for (let o of obstacles) {
+    const dx = player.x - (o.x + o.w/2);
+    const dy = player.y - (o.y + o.h/2);
+    const dist = Math.hypot(dx, dy);
+    if (dist < player.r + o.w*0.6) {
+      running = false;
+      msg.innerHTML = `CRASH<br>Score: ${Math.floor(score)}<br>Press any key`;
+      msg.style.display = "flex";
+    }
+  }
+}
+
+function draw() {
+  // Background pulse
+  ctx.fillStyle = `hsl(${hue}, 70%, 5%)`;
+  ctx.fillRect(0,0,W,H);
+
+  // Player glow
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, player.r, 0, Math.PI*2);
+  ctx.fillStyle = `hsl(${(hue+120)%360}, 100%, 60%)`;
+  ctx.shadowBlur = 25;
+  ctx.shadowColor = ctx.fillStyle;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+
+  // Obstacles
+  for (let o of obstacles) {
+    ctx.save();
+    ctx.translate(o.x + o.w/2, o.y + o.h/2);
+    ctx.rotate(o.rot);
+    ctx.fillStyle = `hsl(${(hue+200)%360}, 80%, 50%)`;
+    ctx.fillRect(-o.w/2, -o.h/2, o.w, o.h);
+    ctx.restore();
+  }
+
+  // Score
+  ctx.fillStyle = "white";
+  ctx.font = "20px monospace";
+  ctx.fillText(Math.floor(score), 20, 40);
+}
+
+function loop() {
+  if (running) {
+    update();
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+
+const keys = { left:false, right:false };
+window.addEventListener("keydown", e => {
+  if (!running) {
+    reset();
+    running = true;
+    msg.style.display = "none";
+  }
+  if (e.key === "ArrowLeft" || e.key === "a") keys.left = true;
+  if (e.key === "ArrowRight" || e.key === "d") keys.right = true;
+});
+window.addEventListener("keyup", e => {
+  if (e.key === "ArrowLeft" || e.key === "a") keys.left = false;
+  if (e.key === "ArrowRight" || e.key === "d") keys.right = false;
+});
+
+reset();
+loop();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>NEON CHAOS RUNNER</title>
+<title>NEON CHAOS RUNNER — FAST MODE</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <style>
   html,body { margin:0; padding:0; background:#000; overflow:hidden; }
@@ -33,7 +33,7 @@ window.onresize = resize;
 let player, obstacles, t, running, score, hue;
 
 function reset() {
-  player = { x: W/2, y: H*0.75, r: 14, vx:0 };
+  player = { x: W/2, y: H*0.75, r: 14, speed: 9 };
   obstacles = [];
   t = 0;
   score = 0;
@@ -42,30 +42,30 @@ function reset() {
 }
 
 function spawnObstacle() {
-  const size = 30 + Math.random()*40;
+  const size = 25 + Math.random()*35;
   obstacles.push({
     x: Math.random()*W,
     y: -size,
     w: size,
     h: size,
     rot: Math.random()*Math.PI,
-    rv: (Math.random()*2 - 1)*0.05,
-    speed: 2 + score*0.01
+    rv: (Math.random()*2 - 1)*0.08,
+    speed: 4 + score*0.02   // FASTER
   });
 }
 
 function update() {
   t += 1;
-  score += 0.02;
-  hue = (hue + 0.5) % 360;
+  score += 0.04;            // FASTER SCORE
+  hue = (hue + 1.2) % 360;  // FASTER COLOR CYCLE
 
-  // Player movement
-  if (keys.left) player.x -= 5;
-  if (keys.right) player.x += 5;
+  // WASD movement
+  if (keys.a) player.x -= player.speed;
+  if (keys.d) player.x += player.speed;
   player.x = Math.max(player.r, Math.min(W - player.r, player.x));
 
-  // Spawn obstacles
-  if (t % 20 === 0) spawnObstacle();
+  // Faster spawn rate
+  if (t % 14 === 0) spawnObstacle();
 
   // Move obstacles
   for (let o of obstacles) {
@@ -79,7 +79,7 @@ function update() {
     const dx = player.x - (o.x + o.w/2);
     const dy = player.y - (o.y + o.h/2);
     const dist = Math.hypot(dx, dy);
-    if (dist < player.r + o.w*0.6) {
+    if (dist < player.r + o.w*0.55) {
       running = false;
       msg.innerHTML = `CRASH<br>Score: ${Math.floor(score)}<br>Press any key`;
       msg.style.display = "flex";
@@ -88,8 +88,7 @@ function update() {
 }
 
 function draw() {
-  // Background pulse
-  ctx.fillStyle = `hsl(${hue}, 70%, 5%)`;
+  ctx.fillStyle = `hsl(${hue}, 80%, 6%)`;
   ctx.fillRect(0,0,W,H);
 
   // Player glow
@@ -106,7 +105,7 @@ function draw() {
     ctx.save();
     ctx.translate(o.x + o.w/2, o.y + o.h/2);
     ctx.rotate(o.rot);
-    ctx.fillStyle = `hsl(${(hue+200)%360}, 80%, 50%)`;
+    ctx.fillStyle = `hsl(${(hue+200)%360}, 90%, 55%)`;
     ctx.fillRect(-o.w/2, -o.h/2, o.w, o.h);
     ctx.restore();
   }
@@ -125,19 +124,19 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-const keys = { left:false, right:false };
+const keys = { a:false, d:false };
 window.addEventListener("keydown", e => {
   if (!running) {
     reset();
     running = true;
     msg.style.display = "none";
   }
-  if (e.key === "ArrowLeft" || e.key === "a") keys.left = true;
-  if (e.key === "ArrowRight" || e.key === "d") keys.right = true;
+  if (e.key === "a" || e.key === "A") keys.a = true;
+  if (e.key === "d" || e.key === "D") keys.d = true;
 });
 window.addEventListener("keyup", e => {
-  if (e.key === "ArrowLeft" || e.key === "a") keys.left = false;
-  if (e.key === "ArrowRight" || e.key === "d") keys.right = false;
+  if (e.key === "a" || e.key === "A") keys.a = false;
+  if (e.key === "d" || e.key === "D") keys.d = false;
 });
 
 reset();

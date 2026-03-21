@@ -68,8 +68,8 @@
             petal.style.width = size + "px";
             petal.style.height = size * 0.75 + "px";
 
-            // Random fall duration (faster)
-            petal.style.animationDuration = 2 + Math.random() * 3 + "s";
+            // Random fall duration (fast)
+            petal.style.animationDuration = 1.5 + Math.random() * 2.5 + "s";
 
             // Random rotation
             petal.style.transform = `rotate(${Math.random() * 360}deg)`;
@@ -77,7 +77,7 @@
             document.body.appendChild(petal);
 
             // Remove after falling
-            setTimeout(() => petal.remove(), 6000);
+            setTimeout(() => petal.remove(), 5000);
         }
 
         let activated = false;
@@ -89,8 +89,8 @@
             // Fade in message
             document.getElementById("message").style.opacity = 1;
 
-            // EXTREME sakura rain
-            setInterval(createPetal, 10); // ← 10ms = absolute madness
+            // EXTREME sakura rain (5x heavier than before)
+            setInterval(createPetal, 5); // ← 5ms = absolute chaos
         });
     </script>
 

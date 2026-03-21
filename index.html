@@ -2,31 +2,114 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <title>Confession</title>
+    <title>Sakura Confession</title>
     <style>
         body {
             margin: 0;
-            background: black;
-            color: white;
-            font-size: 3rem;
+            height: 100vh;
+            overflow: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            background: black;
+            transition: background 2s ease;
             user-select: none;
         }
+
+        /* Sakura wallpaper (hidden at first) */
+        #bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://i.imgur.com/8pQeQkP.jpeg');
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 2s ease;
+            z-index: 1;
+        }
+
         #message {
-            display: none;
+            position: relative;
+            z-index: 10;
+            color: white;
+            font-size: 3rem;
+            text-shadow: 0 0 10px black;
+            opacity: 0;
+            transition: opacity 2s ease;
+        }
+
+        .petal {
+            position: fixed;
+            top: -10vh;
+            width: 18px;
+            height: 14px;
+            background: pink;
+            border-radius: 70% 30% 70% 30%;
+            opacity: 0.8;
+            pointer-events: none;
+            filter: blur(0.5px);
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateX(0) rotate(0deg);
+            }
+            100% {
+                transform: translateX(40vw) translateY(110vh) rotate(720deg);
+            }
         }
     </style>
 </head>
 <body>
+
+    <div id="bg"></div>
     <div id="message">好きです、付き合ってください</div>
 
     <script>
+        function createPetal() {
+            const petal = document.createElement("div");
+            petal.classList.add("petal");
+
+            // Random horizontal start
+            petal.style.left = Math.random() * 100 + "vw";
+
+            // Random size variation
+            const size = 10 + Math.random() * 15;
+            petal.style.width = size + "px";
+            petal.style.height = size * 0.8 + "px";
+
+            // Random fall duration
+            petal.style.animationDuration = 4 + Math.random() * 6 + "s";
+
+            // Random sideways drift strength
+            petal.style.animationTimingFunction = "ease-in-out";
+
+            document.body.appendChild(petal);
+
+            // Remove after falling
+            setTimeout(() => petal.remove(), 12000);
+        }
+
+        let activated = false;
+
         document.body.addEventListener("click", () => {
-            document.getElementById("message").style.display = "block";
+            if (activated) return;
+            activated = true;
+
+            // Fade in sakura background
+            document.getElementById("bg").style.opacity = 1;
+
+            // Fade in message
+            document.getElementById("message").style.opacity = 1;
+
+            // Start heavy sakura rain
+            setInterval(createPetal, 120);
         });
     </script>
+
 </body>
 </html>

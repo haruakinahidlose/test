@@ -1,68 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <title>Confession</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: #111;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #fff;
-    }
-
-    .card {
-      width: 90%;
-      max-width: 400px;
-      padding: 40px 24px;
-      text-align: center;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #1f2933, #111827);
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .hint {
-      font-size: 0.9rem;
-      opacity: 0.7;
-      margin-top: 12px;
-    }
-
-    .message {
-      margin-top: 20px;
-      font-size: 1.1rem;
-      line-height: 1.5;
-      display: none;
-    }
-
-    .message.show {
-      display: block;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <title>Confession</title>
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            color: white;
+            font-size: 3rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            user-select: none;
+        }
+        #message {
+            display: none;
+        }
+    </style>
 </head>
 <body>
-  <div class="card" id="card">
-    <h1>Tap to reveal</h1>
-    <p class="hint">()</p>
+    <div id="message">好きです、付き合ってください</div>
 
-    <div class="message" id="message">
-      
-    </div>
-  </div>
-好きです、付き合ってください<3
-  <script>
-    const card = document.getElementById('card');
-    const message = document.getElementById('message');
-
-    card.addEventListener('click', () => {
-      message.classList.toggle('show');
-    });
-  </script>
+    <script>
+        document.body.addEventListener("click", () => {
+            document.getElementById("message").style.display = "block";
+        });
+    </script>
 </body>
 </html>

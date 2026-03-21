@@ -23,7 +23,7 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-image: url('https://i.imgur.com/8pQeQkP.jpeg');
+            background-image: url('https://images.unsplash.com/photo-1529070538774-1843cb3265df?auto=format&fit=crop&w=1400&q=80');
             background-size: cover;
             background-position: center;
             opacity: 0;
@@ -48,7 +48,7 @@
             height: 14px;
             background: pink;
             border-radius: 70% 30% 70% 30%;
-            opacity: 0.8;
+            opacity: 0.85;
             pointer-events: none;
             filter: blur(0.5px);
             animation: fall linear infinite;
@@ -56,7 +56,10 @@
 
         @keyframes fall {
             0% {
-                transform: translateX(0) rotate(0deg);
+                transform: translateX(0) translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateX(20vw) translateY(50vh) rotate(360deg);
             }
             100% {
                 transform: translateX(40vw) translateY(110vh) rotate(720deg);
@@ -77,16 +80,16 @@
             // Random horizontal start
             petal.style.left = Math.random() * 100 + "vw";
 
-            // Random size variation
-            const size = 10 + Math.random() * 15;
+            // Random size
+            const size = 12 + Math.random() * 20;
             petal.style.width = size + "px";
-            petal.style.height = size * 0.8 + "px";
+            petal.style.height = size * 0.75 + "px";
 
             // Random fall duration
             petal.style.animationDuration = 4 + Math.random() * 6 + "s";
 
-            // Random sideways drift strength
-            petal.style.animationTimingFunction = "ease-in-out";
+            // Random rotation direction
+            petal.style.transform = `rotate(${Math.random() * 360}deg)`;
 
             document.body.appendChild(petal);
 
@@ -107,7 +110,7 @@
             document.getElementById("message").style.opacity = 1;
 
             // Start heavy sakura rain
-            setInterval(createPetal, 120);
+            setInterval(createPetal, 80);
         });
     </script>
 

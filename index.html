@@ -1,260 +1,68 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Neon Flip Rider</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style>
-  html,body { margin:0; padding:0; background:#02010a; overflow:hidden; }
-  canvas { display:block; width:100vw; height:100vh; }
-  #msg {
-    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
-    color:#fff; font-family:monospace; font-size:1.6rem; text-shadow:0 0 10px #0ff;
-    pointer-events:none; text-align:center;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <title>Confession</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #111;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #fff;
+    }
+
+    .card {
+      width: 90%;
+      max-width: 400px;
+      padding: 40px 24px;
+      text-align: center;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #1f2933, #111827);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hint {
+      font-size: 0.9rem;
+      opacity: 0.7;
+      margin-top: 12px;
+    }
+
+    .message {
+      margin-top: 20px;
+      font-size: 1.1rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .message.show {
+      display: block;
+    }
+  </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="msg">
-  NEON FLIP RIDER<br>
-  W = boost • A/D = tilt • S = brake<br>
-  Press any key to start.
-</div>
+  <div class="card" id="card">
+    <h1>Tap to reveal</h1>
+    <p class="hint">()</p>
 
-<script>
-const canvas = document.getElementById("c");
-const ctx = canvas.getContext("2d");
-let W, H;
+    <div class="message" id="message">
+      
+    </div>
+  </div>
+好きです、付き合ってください<3
+  <script>
+    const card = document.getElementById('card');
+    const message = document.getElementById('message');
 
-function resize() {
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-}
-resize();
-window.addEventListener("resize", resize);
-
-let track = [];
-let bike;
-let scrollX = 0;
-let running = false;
-let msg = document.getElementById("msg");
-let score = 0;
-let airtime = 0;
-let inAir = false;
-let lastAngle = 0;
-let flipRotation = 0;
-
-function makeTrack() {
-  track = [];
-  let x = 0;
-  let y = H * 0.6;
-  const seg = 180;
-
-  for (let i = 0; i < 60; i++) {
-    const ny = y + (Math.random() * 200 - 100);
-    track.push({ x1:x, y1:y, x2:x+seg, y2:ny });
-    x += seg;
-    y = ny;
-  }
-}
-
-function reset() {
-  makeTrack();
-  scrollX = 0;
-  score = 0;
-  airtime = 0;
-  inAir = false;
-  flipRotation = 0;
-
-  bike = {
-    x: W * 0.25,
-    y: H * 0.4,
-    vx: 6,
-    vy: 0,
-    angle: 0,
-    rotSpeed: 0
-  };
-
-  running = false;
-  msg.style.display = "flex";
-  msg.innerHTML = `NEON FLIP RIDER<br>
-  W = boost • A/D = tilt • S = brake<br>
-  Press any key to start.`;
-}
-
-function getGround(x) {
-  const worldX = scrollX + x;
-  for (let s of track) {
-    if (worldX >= s.x1 && worldX <= s.x2) {
-      const t = (worldX - s.x1) / (s.x2 - s.x1);
-      const y = s.y1 + (s.y2 - s.y1) * t;
-      const angle = Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
-      return { y, angle };
-    }
-  }
-  return null;
-}
-
-function update() {
-  scrollX += bike.vx;
-  score += bike.vx * 0.05;
-
-  bike.vy += 0.35;
-  bike.y += bike.vy;
-  bike.angle += bike.rotSpeed;
-
-  const ground = getGround(bike.x);
-
-  if (ground) {
-    if (bike.y >= ground.y - 10) {
-      if (inAir) {
-        if (Math.abs(bike.angle - ground.angle) > Math.PI / 3) {
-          crash();
-          return;
-        }
-        if (flipRotation > Math.PI * 1.5) score += 200;
-        flipRotation = 0;
-      }
-
-      inAir = false;
-      airtime = 0;
-
-      bike.y = ground.y - 10;
-      bike.vy = 0;
-      bike.angle = ground.angle;
-      bike.rotSpeed *= 0.3;
-    } else {
-      inAir = true;
-      airtime += 0.016;
-      flipRotation += Math.abs(bike.rotSpeed);
-    }
-  } else {
-    inAir = true;
-    airtime += 0.016;
-    flipRotation += Math.abs(bike.rotSpeed);
-  }
-
-  if (bike.y > H + 200) crash();
-}
-
-function crash() {
-  running = false;
-  msg.style.display = "flex";
-  msg.innerHTML = `CRASH<br>
-  Score: ${Math.floor(score)}<br>
-  Press any key to restart.`;
-}
-
-function drawBackground() {
-  ctx.fillStyle = "#02010a";
-  ctx.fillRect(0,0,W,H);
-
-  ctx.strokeStyle = "rgba(0,255,255,0.05)";
-  ctx.lineWidth = 1;
-  const step = 40;
-  ctx.beginPath();
-  for (let x = 0; x < W; x += step) {
-    ctx.moveTo(x,0);
-    ctx.lineTo(x,H);
-  }
-  for (let y = 0; y < H; y += step) {
-    ctx.moveTo(0,y);
-    ctx.lineTo(W,y);
-  }
-  ctx.stroke();
-}
-
-function drawTrack() {
-  ctx.lineWidth = 6;
-  ctx.lineCap = "round";
-  ctx.strokeStyle = "#00eaff";
-  ctx.shadowColor = "#00eaff";
-  ctx.shadowBlur = 12;
-
-  ctx.beginPath();
-  for (let s of track) {
-    const x1 = s.x1 - scrollX;
-    const x2 = s.x2 - scrollX;
-    if (x2 < -50 || x1 > W + 50) continue;
-    ctx.moveTo(x1, s.y1);
-    ctx.lineTo(x2, s.y2);
-  }
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-}
-
-function drawBike() {
-  ctx.save();
-  ctx.translate(bike.x, bike.y);
-  ctx.rotate(bike.angle);
-
-  ctx.strokeStyle = "#ff00ff";
-  ctx.lineWidth = 4;
-  ctx.shadowColor = "#ff00ff";
-  ctx.shadowBlur = 15;
-
-  ctx.beginPath();
-  ctx.moveTo(-20, 0);
-  ctx.lineTo(20, 0);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(-15, 10, 8, 0, Math.PI*2);
-  ctx.arc(15, 10, 8, 0, Math.PI*2);
-  ctx.stroke();
-
-  ctx.shadowBlur = 0;
-  ctx.restore();
-}
-
-function drawHUD() {
-  ctx.fillStyle = "#fff";
-  ctx.font = "16px monospace";
-  ctx.fillText("Score: " + Math.floor(score), 20, 30);
-
-  if (inAir) {
-    ctx.fillStyle = "#0ff";
-    ctx.font = "20px monospace";
-    ctx.fillText("AIR TIME " + airtime.toFixed(2), W/2 - 60, 50);
-  }
-}
-
-function loop() {
-  if (running) update();
-
-  ctx.clearRect(0,0,W,H);
-  drawBackground();
-  drawTrack();
-  drawBike();
-  drawHUD();
-
-  requestAnimationFrame(loop);
-}
-
-const keys = {};
-window.addEventListener("keydown", e => {
-  keys[e.key] = true;
-
-  if (!running) {
-    reset();
-    running = true;
-    msg.style.display = "none";
-  }
-});
-window.addEventListener("keyup", e => keys[e.key] = false);
-
-function control() {
-  if (keys["w"]) bike.vx += 0.1;
-  if (keys["s"]) bike.vx *= 0.98;
-  if (keys["a"]) bike.rotSpeed -= 0.01;
-  if (keys["d"]) bike.rotSpeed += 0.01;
-  requestAnimationFrame(control);
-}
-
-reset();
-loop();
-control();
-</script>
+    card.addEventListener('click', () => {
+      message.classList.toggle('show');
+    });
+  </script>
 </body>
 </html>

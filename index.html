@@ -22,7 +22,7 @@
             font-size: 3rem;
             text-shadow: 0 0 10px black;
             opacity: 0;
-            transition: opacity 2s ease;
+            transition: opacity 1.5s ease;
         }
 
         .petal {
@@ -43,10 +43,10 @@
                 transform: translateX(0) translateY(0) rotate(0deg);
             }
             50% {
-                transform: translateX(40vw) translateY(50vh) rotate(360deg);
+                transform: translateX(50vw) translateY(50vh) rotate(360deg);
             }
             100% {
-                transform: translateX(80vw) translateY(110vh) rotate(720deg);
+                transform: translateX(100vw) translateY(110vh) rotate(720deg);
             }
         }
     </style>
@@ -64,12 +64,12 @@
             petal.style.left = Math.random() * 100 + "vw";
 
             // Random size
-            const size = 12 + Math.random() * 30;
+            const size = 10 + Math.random() * 30;
             petal.style.width = size + "px";
             petal.style.height = size * 0.75 + "px";
 
-            // Random fall duration
-            petal.style.animationDuration = 3 + Math.random() * 4 + "s";
+            // Random fall duration (faster)
+            petal.style.animationDuration = 2 + Math.random() * 3 + "s";
 
             // Random rotation
             petal.style.transform = `rotate(${Math.random() * 360}deg)`;
@@ -77,7 +77,7 @@
             document.body.appendChild(petal);
 
             // Remove after falling
-            setTimeout(() => petal.remove(), 8000);
+            setTimeout(() => petal.remove(), 6000);
         }
 
         let activated = false;
@@ -89,8 +89,8 @@
             // Fade in message
             document.getElementById("message").style.opacity = 1;
 
-            // MASSIVE sakura rain
-            setInterval(createPetal, 20); // ← super heavy petals
+            // EXTREME sakura rain
+            setInterval(createPetal, 10); // ← 10ms = absolute madness
         });
     </script>
 
